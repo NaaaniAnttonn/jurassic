@@ -1,11 +1,18 @@
 # Évite la mise en pause du projet Supabase gratuit (après 7 jours sans activité) :
 # une simple lecture via l'API REST le lundi et le jeudi.
+#
+# GitHub désactive aussi les workflows planifiés d'un dépôt sans commit depuis 60 jours.
+# La seconde étape réactive ce workflow via l'API à chaque passage, ce qui remet
+# ce compteur à zéro sans avoir besoin de commit.
 name: Réveil Supabase
 
 on:
   schedule:
     - cron: '0 6 * * 1,4' # lundi et jeudi, 6 h UTC
   workflow_dispatch: # bouton « Run workflow » pour tester à la main
+
+permissions:
+  actions: write # nécessaire pour réactiver le workflow
 
 jobs:
   ping:
@@ -28,3 +35,11 @@ jobs:
             -H "Authorization: Bearer $SUPABASE_ANON_KEY")
           echo "Réponse de Supabase : HTTP $status"
           [ "$status" = "200" ]
+
+      - name: Empêcher GitHub de désactiver ce workflow
+        if: always() # même si la lecture a échoué
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-alive.yml/enable"
+          echo "Workflow réactivé : compteur d'inactivité de 60 jours remis à zéro"
