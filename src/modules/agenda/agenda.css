@@ -68,6 +68,7 @@
 .ag-filter-line .ag-filter-row { flex: 1; min-width: 0; }
 .ag-color-btn { width: 46px; height: 46px; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; flex: none; }
 .ag-color-btn span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 35%, transparent); }
+.ag-rename { margin: 6px 0 4px; }
 .ag-palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; justify-items: center; padding: 8px 0 12px; }
 .ag-palette > button:not(.btn) { width: 42px; height: 42px; border-radius: 50%; border: 0; color: #fff; display: grid; place-items: center; cursor: pointer; }
 .ag-palette > button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }

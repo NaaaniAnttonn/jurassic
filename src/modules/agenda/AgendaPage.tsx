@@ -6,7 +6,7 @@ import {
 } from './dates'
 import { expand } from './recurrence'
 import { useEvents } from './useEvents'
-import { buildGroups, sourceKey, useHiddenSources, useSourceColors } from './filter'
+import { buildGroups, sourceKey, useHiddenSources, useSourceColors, useSourceNames } from './filter'
 import FilterSheet from './FilterSheet'
 import DayView from './DayView'
 import WeekView from './WeekView'
@@ -36,7 +36,8 @@ export default function AgendaPage() {
   const { events, loading, error, reload } = useEvents()
   const { me, partner } = useSpace()
   const { hidden, setVisible } = useHiddenSources()
-  const { colors, setColor } = useSourceColors()
+  const [colors, setColor] = useSourceColors()
+  const [names, setName] = useSourceNames()
   const [filterOpen, setFilterOpen] = useState(false)
   const [view, setView] = useState<View>(savedView)
   const [cursor, setCursor] = useState(() => startOfDay(new Date()))
@@ -57,7 +58,7 @@ export default function AgendaPage() {
     const from = view === 'week' ? startOfWeek(cursor) : startOfWeek(startOfMonth(cursor))
     return { from, to: endOfDay(addDays(from, view === 'week' ? 6 : 41)) }
   }, [view, cursor])
-  // Agendas cochés / décochés, et couleur choisie pour chacun
+  // Agendas cochés / décochés, couleur et nom choisis pour chacun
   const groups = useMemo(() => buildGroups(events, me, partner), [events, me, partner])
   const filtered = groups.some((g) => g.sources.some((s) => hidden.has(s.key)))
   const shown = useMemo(
@@ -65,9 +66,10 @@ export default function AgendaPage() {
       events.flatMap((ev) => {
         const key = sourceKey(ev, me, partner)
         if (hidden.has(key)) return []
-        return colors[key] ? [{ ...ev, displayColor: colors[key] }] : [ev]
+        const external = ev.external && names[key] ? { ...ev.external, calendarName: names[key].trim() } : ev.external
+        return [{ ...ev, external, displayColor: colors[key] }]
       }),
-    [events, hidden, colors, me, partner],
+    [events, hidden, colors, names, me, partner],
   )
   const occurrences = useMemo(() => expand(shown, range.from, range.to), [shown, range])
 
@@ -166,7 +168,7 @@ export default function AgendaPage() {
         )}
       </div>
 
-      {filterOpen && <FilterSheet groups={groups} hidden={hidden} colors={colors} onChange={setVisible} onColor={setColor} onClose={closeFilter} />}
+      {filterOpen && <FilterSheet groups={groups} hidden={hidden} colors={colors} names={names} onName={setName} onChange={setVisible} onColor={setColor} onClose={closeFilter} />}
 
       {sheet?.event?.external ? (
         <ExternalEventSheet event={sheet.event} onClose={closeSheet} />

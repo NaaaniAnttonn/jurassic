@@ -14,6 +14,7 @@ export type SourceGroup = { title: string; sources: Source[] }
 
 const STORE_KEY = 'jurassic.agenda.hidden'
 const COLORS_KEY = 'jurassic.agenda.colors'
+const NAMES_KEY = 'jurassic.agenda.names'
 
 /** Couleurs proposées : toutes assez foncées pour rester lisibles sous un texte blanc */
 export const PALETTE: [string, string][] = [
@@ -86,31 +87,40 @@ export function useHiddenSources() {
   return { hidden, setVisible }
 }
 
-function readColors(): Record<string, string> {
+function readMap(storeKey: string, valid: (v: string) => boolean): Record<string, string> {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(COLORS_KEY) ?? '{}')
+    const raw: unknown = JSON.parse(localStorage.getItem(storeKey) ?? '{}')
     if (!raw || typeof raw !== 'object') return {}
-    return Object.fromEntries(Object.entries(raw).filter(([, c]) => PALETTE.some(([hex]) => hex === c)))
+    return Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === 'string' && valid(v)))
   } catch {
     return {}
   }
 }
 
-/** Couleur choisie par agenda, mémorisée sur cet appareil (null = couleur par défaut) */
-export function useSourceColors() {
-  const [colors, setColors] = useState<Record<string, string>>(readColors)
-  const setColor = useCallback((key: string, color: string | null) => {
-    setColors((prev) => {
-      const next = { ...prev }
-      if (color) next[key] = color
-      else delete next[key]
-      try {
-        localStorage.setItem(COLORS_KEY, JSON.stringify(next))
-      } catch {
-        /* stockage indisponible : le choix vaut pour cette session */
-      }
-      return next
-    })
-  }, [])
-  return { colors, setColor }
+/** Réglage par agenda, mémorisé sur cet appareil (null = valeur par défaut) */
+function useSourceMap(storeKey: string, valid: (v: string) => boolean) {
+  const [map, setMap] = useState<Record<string, string>>(() => readMap(storeKey, valid))
+  const setValue = useCallback(
+    (key: string, value: string | null) => {
+      setMap((prev) => {
+        const next = { ...prev }
+        if (value) next[key] = value
+        else delete next[key]
+        try {
+          localStorage.setItem(storeKey, JSON.stringify(next))
+        } catch {
+          /* stockage indisponible : le choix vaut pour cette session */
+        }
+        return next
+      })
+    },
+    [storeKey],
+  )
+  return [map, setValue] as const
 }
+
+const isPaletteColor = (v: string) => PALETTE.some(([hex]) => hex === v)
+const isName = (v: string) => v.trim() !== ''
+
+export const useSourceColors = () => useSourceMap(COLORS_KEY, isPaletteColor)
+export const useSourceNames = () => useSourceMap(NAMES_KEY, isName)

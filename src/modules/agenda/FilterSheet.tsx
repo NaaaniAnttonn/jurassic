@@ -6,14 +6,16 @@ type Props = {
   groups: SourceGroup[]
   hidden: Set<string>
   colors: Record<string, string>
+  names: Record<string, string>
+  onName: (key: string, name: string | null) => void
   onColor: (key: string, color: string | null) => void
   onChange: (keys: string[], visible: boolean) => void
   onClose: () => void
 }
 
 /** Quels agendas afficher, et de quelle couleur (réglage propre à cet appareil) */
-export default function FilterSheet({ groups, hidden, colors, onColor, onChange, onClose }: Props) {
-  const [editing, setEditing] = useState<string | null>(null) // agenda dont la palette est ouverte
+export default function FilterSheet({ groups, hidden, colors, names, onName, onColor, onChange, onClose }: Props) {
+  const [editing, setEditing] = useState<string | null>(null) // agenda dont les réglages sont ouverts
 
   // Fermeture avec Échap + blocage du défilement derrière
   useEffect(() => {
@@ -59,12 +61,12 @@ export default function FilterSheet({ groups, hidden, colors, onColor, onChange,
                           onChange={(e) => onChange([s.key], e.target.checked)}
                           style={{ accentColor: colors[s.key] ?? s.color }}
                         />
-                        <span>{s.label}</span>
+                        <span>{names[s.key]?.trim() || s.label}</span>
                       </label>
                       <button
                         type="button"
                         className="ag-color-btn"
-                        aria-label={`Couleur de ${s.label} (${g.title})`}
+                        aria-label={`Renommer ou changer la couleur de ${names[s.key]?.trim() || s.label} (${g.title})`}
                         aria-expanded={editing === s.key}
                         onClick={() => setEditing(editing === s.key ? null : s.key)}
                       >
@@ -72,6 +74,17 @@ export default function FilterSheet({ groups, hidden, colors, onColor, onChange,
                       </button>
                     </div>
                     {editing === s.key && (
+                      <>
+                      <label className="field ag-rename">
+                        <span>Nom affiché</span>
+                        <input
+                          value={names[s.key] ?? ''}
+                          placeholder={s.label}
+                          maxLength={40}
+                          onChange={(e) => onName(s.key, e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                        />
+                      </label>
                       <div className="ag-palette" role="group" aria-label={`Choisir la couleur de ${s.label}`}>
                         {PALETTE.map(([hex, name]) => (
                           <button
@@ -89,13 +102,14 @@ export default function FilterSheet({ groups, hidden, colors, onColor, onChange,
                           Couleur par défaut
                         </button>
                       </div>
+                      </>
                     )}
                   </div>
                 ))}
               </section>
             )
           })}
-          <p className="small muted">Touche une pastille pour changer la couleur d’un agenda. Ces choix ne changent que ton affichage, sur cet appareil.</p>
+          <p className="small muted">Touche une pastille pour renommer un agenda ou changer sa couleur. Ces choix ne changent que ton affichage, sur cet appareil.</p>
         </div>
       </div>
     </div>
