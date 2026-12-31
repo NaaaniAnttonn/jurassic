@@ -1,0 +1,70 @@
+/* ---------- Pastilles (code couleur envoyé à l'autre) ---------- */
+
+/* Bouton de l'en-tête : 4 petites pastilles en carré */
+.pastille-trigger {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fern-ink) 14%, transparent);
+  display: grid;
+  grid-template-columns: repeat(2, 9px);
+  gap: 4px;
+  place-content: center;
+  cursor: pointer;
+  flex: none;
+}
+.pastille-trigger:active { background: color-mix(in srgb, var(--fern-ink) 26%, transparent); }
+.pastille-trigger span { width: 9px; height: 9px; border-radius: 50%; }
+
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+.pastille-body { gap: 12px; }
+.pastille-intro { color: var(--muted); }
+
+.pastille-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--text) 35%, transparent);
+  flex: none;
+}
+.pastille-dot-lg { width: 48px; height: 48px; }
+
+.pastille-grid { display: grid; gap: 10px; }
+.pastille-btn {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  text-align: left;
+  padding: 14px 16px;
+  min-height: 72px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.pastille-btn .pastille-dot { grid-row: 1 / 3; }
+.pastille-btn:disabled { opacity: 0.55; cursor: default; }
+.pastille-label { font-weight: 700; }
+.pastille-meaning { color: var(--muted); font-size: 0.9rem; line-height: 1.3; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pastille-btn { transition: transform 0.1s, background-color 0.15s; }
+  .pastille-btn:active:not(:disabled) { transform: scale(0.98); background: var(--line); }
+}
+
+.pastille-received {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 14px;
+  align-items: center;
+}
+.pastille-received .btn { grid-column: 1 / -1; }
+.pastille-received-who { font-weight: 700; }
+
+.pastille-status { min-height: 1.45em; text-align: center; font-weight: 600; }
+.pastille-status.ok { color: var(--moss); }
+.pastille-status.ko { color: var(--danger); }

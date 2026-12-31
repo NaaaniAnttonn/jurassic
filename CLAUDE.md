@@ -74,6 +74,11 @@ Interface et code commentés **en français**. Le README détaille la mise en pl
    fêté le 28). Comptes à rebours passés supprimés par le client au chargement. Notification d'anniversaire
    dans `send-reminders/anniversary.ts` (9 h, une par an via `anniversary_log`).
 
+8. **Pastilles** (`modules/pastilles`, sans table) : code couleur vert / jaune / rouge / blanc envoyé en push
+   à l'autre via `send-push`. Bouton à 4 points dans l'en-tête (`Shell.tsx`). La notification ouvre
+   `/agenda?pastille=<id>` : `Shell` ouvre alors la fiche en mode « reçue » avec une réponse rapide
+   (« Je suis là » pour le jaune, « On s'appelle ce soir » pour le rouge, un vert en retour sinon).
+
 ## Points d'attention
 - Ne jamais commit le vrai `CRON_SECRET` : `0003_rappels_cron.sql` et `0005_synchro_cron.sql` gardent
   le placeholder `REMPLACE_PAR_TON_SECRET` dans le dépôt.
