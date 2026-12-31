@@ -18,8 +18,12 @@ Interface et code commentés **en français**. Le README détaille la mise en pl
 - `src/lib/` : client Supabase + `errorMessage()`, notifications push (`push.ts`), détection iOS/standalone.
 - `src/modules/<fonctionnalité>/` : un dossier par fonctionnalité (CSS propre au module ; les classes
   partagées — `.btn*`, `.icon-btn`, `.card`, `.field`, `.small`, `.segmented-compact`, `.sheet*`, `.chip`,
-  `.switch-row`, `.fab`, `.toast-action`, `.sr-only` — vont dans `src/index.css`). `index.css` est chargé après les CSS des modules :
+  `.switch-row`, `.round-btn`, `.section-title`, `.tint`, `.toast-action`, `.sr-only` — vont dans `src/index.css`). `index.css` est chargé après les CSS des modules :
   pour surcharger une classe partagée, utiliser un sélecteur plus précis (ex. `.icon-btn.lp-trash`).
+- En-tête commun dans `components/Shell.tsx` ; chaque page y ajoute ses boutons avec `<TopbarActions>` (dont `<AddButton>`)
+  et peut changer le titre avec `useTopbarTitle()` (`components/Topbar.tsx`). Pas de bouton flottant.
+- Style : tokens clair / sombre en haut de `index.css`. Carte colorée = classe `.tint` + `style={tint(couleur)}`
+  (fond et texte dérivés de la couleur, contrastes vérifiés) ; trait ou point = `.tint-mark`. Pas de bordures sur les cartes.
 - `src/sw.ts` : service worker maison (vite-plugin-pwa en `injectManifest`) : cache + réception des push.
 - `supabase/migrations/` : SQL numéroté, exécuté **à la main** dans le SQL Editor.
 - `supabase/functions/` : Edge Functions Deno (`send-push`, `send-reminders` [+ récap des listes et des tâches, anniversaire], `calendar-feed`, `sync-calendars`),
@@ -41,7 +45,8 @@ Interface et code commentés **en français**. Le README détaille la mise en pl
    fuseau Europe/Paris. Modifier/supprimer un événement répété agit sur toute la série.
    Filtre « Agendas » (`agenda/filter.ts`) : sources masquées, couleur et nom affiché par agenda retenus dans `localStorage`, par appareil
    (`displayColor` posé sur l'événement à l'affichage ; liseré à la couleur de la personne).
-   Le bouton + de l'agenda est dans la barre d'outils (pas de `.fab`, qui recouvrait la grille).
+   Trois vues : `MonthView` (mois compact + détail du jour), `FeedView` (semaine + fil), `DuoView` (une colonne chacun,
+   soirées libres en commun calculées 18 h – 23 h sur tous les événements, même ceux masqués par le filtre).
 3. **Synchro Google / iCloud** (lecture seule, migrations 0004 à 0006) :
    - Export : `calendar-feed?token=…` sert un .ics par personne (jeton dans `calendar_feeds`, RPC
      `feed_token(p_regenerate)`). Répétitions en RRULE avec `TZID=Europe/Paris`.
@@ -78,7 +83,7 @@ Interface et code commentés **en français**. Le README détaille la mise en pl
    dans `send-reminders/anniversary.ts` (9 h, une par an via `anniversary_log`).
 
 8. **Pastilles** (`modules/pastilles`, sans table) : code couleur vert / jaune / rouge / blanc envoyé en push
-   à l'autre via `send-push`. Bouton à 4 points dans l'en-tête (`Shell.tsx`). La notification ouvre
+   à l'autre via `send-push`. Bouton rond à 4 points dans l'en-tête (`Shell.tsx`). La notification ouvre
    `/agenda?pastille=<id>` : `Shell` ouvre alors la fiche en mode « reçue » avec une réponse rapide
    (« Je suis là » pour le jaune, « On s'appelle ce soir » pour le rouge, un vert en retour sinon).
 

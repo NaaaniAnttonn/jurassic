@@ -3,12 +3,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  margin-bottom: 12px;
-  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--amber) 12%, var(--surface));
+  margin-bottom: 10px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--amber) 14%, var(--surface));
 }
-.counters-band.is-empty { background: transparent; border-style: dashed; }
+.counters-band.is-empty { background: transparent; border: 1.5px dashed var(--line); }
 .counters-band-main {
   display: flex;
   align-items: center;
@@ -92,8 +91,7 @@
   align-items: center;
   gap: 12px;
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   padding: 8px 6px 8px 8px;
 }
 .counters-days {

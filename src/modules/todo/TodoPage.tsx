@@ -2,7 +2,10 @@ import { useCallback, useRef, useState } from 'react'
 import { useSpace } from '../../context/SpaceContext'
 import { errorMessage, supabase } from '../../lib/supabase'
 import { sendPush } from '../../lib/push'
-import { IconCheck, IconPlus, IconRepeat, IconTaches } from '../../components/Icons'
+import Avatars from '../../components/Avatars'
+import { AddButton, TopbarActions } from '../../components/Topbar'
+import { IconCheck, IconRepeat, IconTaches } from '../../components/Icons'
+import { TOGETHER, peopleOf, tint } from '../agenda/colors'
 import { useTasks } from './useTasks'
 import { SECTION_LABELS, fmtDue, nextDue, sectionOf, todayISO, type Section } from './due'
 import TaskSheet from './TaskSheet'
@@ -54,14 +57,6 @@ export default function TodoPage() {
   const open = visible.filter((t) => !t.done)
   const done = visible.filter((t) => t.done).sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? ''))
 
-  const who = (t: Task) => {
-    const hasMe = !!me && t.for_users.includes(me.id)
-    const hasPartner = !!partner && t.for_users.includes(partner.id)
-    const label = hasMe && hasPartner ? 'Vous deux' : hasPartner ? partner!.display_name : 'Toi'
-    const colors = [hasMe && me!.color, hasPartner && partner!.color].filter(Boolean) as string[]
-    return { label, colors: colors.length ? colors : ['var(--muted)'] }
-  }
-
   // L'autre est prévenu(e) quand on termine une tâche qu'il/elle avait créée
   const notifyDone = (t: Task) => {
     if (!partner || !me || t.created_by !== partner.id) return
@@ -100,17 +95,17 @@ export default function TodoPage() {
   }
 
   const row = (t: Task) => {
-    const w = who(t)
+    const people = peopleOf(t.for_users, me, partner)
+    const color = people.length > 1 ? TOGETHER : people[0]?.color ?? TOGETHER
     const section = sectionOf(t.due_date, today)
     return (
-      <li key={t.id} className={`task-row${t.done ? ' is-done' : ''}`}>
+      <li key={t.id} className={`task-row${t.done ? ' is-done' : ' tint'}`} style={tint(color)}>
         <button
           type="button"
           role="checkbox"
           aria-checked={t.done}
           aria-label={t.done ? `Rouvrir ${t.title}` : t.recurrence ? `Fait : ${t.title} (reprogrammer)` : `Terminer ${t.title}`}
           className="task-check"
-          style={{ borderColor: t.done ? undefined : w.colors[0] }}
           onClick={() => toggle(t)}
         >
           {t.done && <IconCheck size={16} />}
@@ -118,10 +113,6 @@ export default function TodoPage() {
         <button type="button" className="task-main" onClick={() => setSheet({ task: t })}>
           <span className="task-title">{t.title}</span>
           <span className="task-meta">
-            <span className="task-who">
-              {w.colors.map((c) => <i key={c} style={{ background: c }} aria-hidden="true" />)}
-              {w.label}
-            </span>
             {t.due_date && !t.done && (section === 'late' || section === 'week' || section === 'later') && (
               <span className={section === 'late' ? 'task-late' : undefined}>{fmtDue(t.due_date, today)}</span>
             )}
@@ -129,6 +120,7 @@ export default function TodoPage() {
             {t.notes && <span className="task-notes">{t.notes}</span>}
           </span>
         </button>
+        <Avatars people={people} />
       </li>
     )
   }
@@ -156,7 +148,7 @@ export default function TodoPage() {
         if (!list.length) return null
         return (
           <section key={s} className={`tasks-section is-${s}`}>
-            <h2 className="tasks-section-title">
+            <h2 className="section-title">
               {SECTION_LABELS[s]} <span>{list.length}</span>
             </h2>
             <ul className="tasks-list">{list.map(row)}</ul>
@@ -176,9 +168,9 @@ export default function TodoPage() {
         </section>
       )}
 
-      <button className="fab" onClick={() => setSheet({ task: null })} aria-label="Nouvelle tâche">
-        <IconPlus size={28} />
-      </button>
+      <TopbarActions>
+        <AddButton label="Nouvelle tâche" onClick={() => setSheet({ task: null })} />
+      </TopbarActions>
 
       {toast && (
         <div className="msg msg-info toast toast-action" role="status">

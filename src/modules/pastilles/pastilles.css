@@ -1,23 +1,10 @@
 /* ---------- Pastilles (code couleur envoyé à l'autre) ---------- */
 
 /* Bouton de l'en-tête : 4 petites pastilles en carré */
-.pastille-trigger {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--fern-ink) 14%, transparent);
-  display: grid;
-  grid-template-columns: repeat(2, 9px);
-  gap: 4px;
-  place-content: center;
-  cursor: pointer;
-  flex: none;
-}
-.pastille-trigger:active { background: color-mix(in srgb, var(--fern-ink) 26%, transparent); }
-.pastille-trigger span { width: 9px; height: 9px; border-radius: 50%; }
+.pastille-trigger { grid-template-columns: repeat(2, 10px); gap: 4px; place-content: center; }
+.pastille-trigger span { width: 10px; height: 10px; border-radius: 50%; }
 
-.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
 
 .pastille-body { gap: 12px; }
 .pastille-intro { color: var(--muted); }
@@ -41,8 +28,8 @@
   text-align: left;
   padding: 14px 16px;
   min-height: 72px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border: 0;
+  border-radius: var(--radius-md);
   background: var(--surface);
   cursor: pointer;
 }

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { useSpace } from '../context/SpaceContext'
-import Duo from './Duo'
+import { TopbarContext } from './Topbar'
 import InviteCard from './InviteCard'
 import { IconAgenda, IconHeart, IconListes, IconReglages, IconTaches } from './Icons'
 import PastilleSheet from '../modules/pastilles/PastilleSheet'
@@ -16,9 +16,14 @@ const tabs = [
 ]
 
 export default function Shell() {
-  const { space, me, partner } = useSpace()
+  const { space, partner } = useSpace()
   const { pathname } = useLocation()
-  const title = tabs.find((t) => pathname.startsWith(t.to))?.label ?? 'Jurassic'
+  const tabTitle = tabs.find((t) => pathname.startsWith(t.to))?.label ?? 'Jurassic'
+
+  // Chaque page peut remplacer le titre et ajouter ses boutons (voir Topbar.tsx)
+  const [slot, setSlot] = useState<HTMLElement | null>(null)
+  const [custom, setTitle] = useState<{ title: string; subtitle?: string } | null>(null)
+  const topbar = useMemo(() => ({ slot, setTitle }), [slot])
 
   // Fenêtre des pastilles : ouverte par le bouton de l'en-tête, ou par une notification (?pastille=jaune)
   const [params, setParams] = useSearchParams()
@@ -36,15 +41,15 @@ export default function Shell() {
   return (
     <div className="shell">
       <header className="topbar">
-        <div>
-          <p className="topbar-space">{space?.name}</p>
-          <h1 className="topbar-title">{title}</h1>
+        <div className="topbar-main">
+          <h1 className="topbar-title">{custom?.title ?? tabTitle}</h1>
+          <p className="topbar-space">{custom?.subtitle ?? space?.name}</p>
         </div>
         <div className="topbar-actions">
-          <button type="button" className="pastille-trigger" aria-label="Envoyer une pastille" onClick={() => setPastille({ received: null })}>
+          <button type="button" className="round-btn pastille-trigger" aria-label="Envoyer une pastille" onClick={() => setPastille({ received: null })}>
             {PASTILLES.map((p) => <span key={p.id} style={{ background: p.color }} />)}
           </button>
-          <Duo me={me} partner={partner} />
+          <div className="topbar-actions" ref={setSlot} />
         </div>
       </header>
 
@@ -52,7 +57,9 @@ export default function Shell() {
 
       <main className="content">
         {!partner && !pathname.startsWith('/reglages') && <InviteCard />}
-        <Outlet />
+        <TopbarContext.Provider value={topbar}>
+          <Outlet />
+        </TopbarContext.Provider>
       </main>
 
       <nav className="tabbar" aria-label="Navigation principale">

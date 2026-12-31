@@ -1,18 +1,31 @@
-/* Jurassic — palette « forêt de fougères » + accent ambre (résine fossile) */
+/* Jurassic — fond profond, cartes teintées, accent vert tendre + ambre (résine fossile) */
 :root {
-  --fern: #1F4D3A;        /* vert fougère : identité, en-tête */
-  --fern-ink: #F3F7F1;    /* texte sur fougère */
-  --moss: #6E9B4E;        /* vert mousse : états actifs */
-  --amber: #E2A42B;       /* ambre : actions principales */
-  --amber-ink: #2A1E05;
+  --fern: #1F4D3A;        /* vert fougère : connexion, chargement */
+  --fern-ink: #F3F7F1;
+  --moss: #4F7F33;        /* vert mousse : états actifs, texte d'accent */
+  --accent: #1F4D3A;      /* sélection : onglet, jour, case cochée */
+  --accent-ink: #F3F7F1;
+  --amber: #E2A42B;       /* ambre : action principale */
+  --amber-ink: #241A04;
   --bg: #EEF2EA;          /* brume */
   --surface: #FFFFFF;
+  --sheet: #EEF2EA;       /* fiches */
+  --raised: #DFE7DA;      /* boutons ronds, boutons secondaires */
   --text: #1E241F;        /* basalte */
-  --muted: #5D6B60;
+  --muted: #56635A;
   --line: #D3DCCE;
   --danger: #B42318;
-  --radius-lg: 22px;
-  --radius-sm: 12px;
+  /* Cartes teintées (.tint) à partir d'une couleur --c */
+  --tint-bg: 17%;
+  --tint-ink: 80%;
+  --tint-to: #000;
+  --tint-muted: #4A554D;
+  --tint-mark: 100%;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+  --radius-sm: 14px;
+  --topbar-h: 80px;
+  --tabbar-h: 68px;
   --font: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
@@ -21,14 +34,23 @@
   :root {
     --fern: #173A2C;
     --fern-ink: #E3EEE6;
-    --moss: #8DBB6C;
+    --moss: #A9D48A;
+    --accent: #A9D48A;
+    --accent-ink: #11200A;
     --amber: #EDB547;
-    --bg: #0F1612;
-    --surface: #18211B;
-    --text: #E6ECE5;
-    --muted: #9AAA9D;
-    --line: #2A362D;
-    --danger: #F97066;
+    --bg: #0D110F;
+    --surface: #181E1B;
+    --sheet: #141A17;
+    --raised: #252D29;
+    --text: #EEF3EE;
+    --muted: #A3AEA6;
+    --line: #2A322E;
+    --danger: #FF8A80;
+    --tint-bg: 34%;
+    --tint-ink: 32%;
+    --tint-to: #FFF;
+    --tint-muted: #C9D1CB;
+    --tint-mark: 72%;
     color-scheme: dark;
   }
 }
@@ -102,22 +124,41 @@ button { font: inherit; color: inherit; }
 .segmented.segmented-compact {
   margin: 0;
   background: var(--surface);
-  border: 1px solid var(--line);
   grid-template-columns: none;
   grid-auto-flow: column;
   justify-self: start;
   width: fit-content;
 }
-.segmented.segmented-compact button { padding: 7px 12px; }
-.segmented.segmented-compact button[aria-selected='true'] { background: var(--fern); color: var(--fern-ink); box-shadow: none; }
+.segmented.segmented-compact button { padding: 9px 14px; }
+.segmented.segmented-compact button[aria-selected='true'] { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
 
 /* ---------- Cartes et formulaires ---------- */
 .card {
   background: var(--surface);
   border-radius: var(--radius-lg);
   padding: 20px;
-  border: 1px solid var(--line);
 }
+
+/* Carte teintée : fond et texte dérivés de la couleur --c (voir tint() dans agenda/colors.ts) */
+.tint { background: color-mix(in srgb, var(--c) var(--tint-bg), var(--surface)); --muted: var(--tint-muted); }
+.tint-title, .tint .ag-event-title, .tint .task-title, .tint .wish-title, .tint .lists-card-name {
+  color: color-mix(in srgb, var(--c) var(--tint-ink), var(--tint-to));
+}
+.tint-mark { background: color-mix(in srgb, var(--c) var(--tint-mark), #FFF); }
+
+/* Initiales des personnes concernées */
+.avatars { display: inline-flex; flex: none; }
+.avatars > span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.avatars > span + span { margin-left: -6px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--c, var(--surface)) var(--tint-bg), var(--surface)); }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .field > span { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
 input {
@@ -147,7 +188,7 @@ input:focus { outline: none; border-color: var(--moss); box-shadow: 0 0 0 3px co
 }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn-primary { background: var(--amber); color: var(--amber-ink); }
-.btn-secondary { background: var(--fern); color: var(--fern-ink); }
+.btn-secondary { background: var(--raised); color: var(--text); }
 .btn-ghost { background: transparent; color: var(--muted); padding-inline: 12px; }
 .btn-danger { background: transparent; color: var(--danger); border: 1px solid currentColor; }
 .btn-block { width: 100%; }
@@ -165,6 +206,34 @@ input:focus { outline: none; border-color: var(--moss); box-shadow: 0 0 0 3px co
 }
 .icon-btn:active { background: var(--line); }
 
+/* Boutons ronds de l'en-tête */
+.round-btn {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.round-btn-add { background: var(--amber); color: var(--amber-ink); }
+/* Point ambre : un filtre est actif */
+.round-btn.is-on::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 3px solid var(--bg);
+}
+
 .msg { padding: 12px 14px; border-radius: var(--radius-sm); font-size: 0.95rem; margin-bottom: 14px; }
 .msg-error { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
 .msg-info { background: color-mix(in srgb, var(--moss) 18%, transparent); color: var(--text); }
@@ -181,7 +250,7 @@ input:focus { outline: none; border-color: var(--moss); box-shadow: 0 0 0 3px co
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: rgb(10 20 14 / 0.45);
+  background: rgb(5 9 7 / 0.6);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -190,8 +259,8 @@ input:focus { outline: none; border-color: var(--moss); box-shadow: 0 0 0 3px co
   width: 100%;
   max-width: 560px;
   max-height: calc(100% - env(safe-area-inset-top) - 24px);
-  background: var(--bg);
-  border-radius: 24px 24px 0 0;
+  background: var(--sheet);
+  border-radius: 28px 28px 0 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -201,11 +270,9 @@ input:focus { outline: none; border-color: var(--moss); box-shadow: 0 0 0 3px co
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  padding: 14px 12px 8px;
 }
-.sheet-head h2 { margin: 0; font-size: 0.98rem; text-align: center; }
+.sheet-head h2 { margin: 0; font-size: 1rem; font-weight: 800; text-align: center; }
 .sheet-body {
   overflow-y: auto;
   padding: 16px 16px calc(env(safe-area-inset-bottom) + 24px);
@@ -258,19 +325,19 @@ input[role='switch']::after {
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
   transition: transform 0.15s;
 }
-input[role='switch']:checked { background: var(--moss); }
+input[role='switch']:checked { background: #5E9A3E; }
 input[role='switch']:checked::after { transform: translateX(20px); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  border: 1px solid var(--line);
+  border: 0;
   background: var(--surface);
   border-radius: 999px;
   padding: 9px 16px;
   font-weight: 600;
   cursor: pointer;
 }
-.chip[aria-checked='true'] { background: var(--fern); border-color: var(--fern); color: var(--fern-ink); }
+.chip[aria-checked='true'] { background: var(--accent); color: var(--accent-ink); }
 .chip:disabled { opacity: 0.5; cursor: default; }
 
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -288,24 +355,7 @@ textarea {
 }
 textarea { resize: vertical; }
 .sheet input:not([role='switch']):not(.sheet-title-input) { background: var(--surface); }
-
-/* ---------- Bouton + flottant ---------- */
-.fab {
-  position: fixed;
-  right: 18px;
-  bottom: calc(env(safe-area-inset-bottom) + 84px);
-  z-index: 6;
-  width: 60px;
-  height: 60px;
-  border-radius: 20px;
-  border: 0;
-  background: var(--amber);
-  color: var(--amber-ink);
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--amber) 45%, transparent);
-  cursor: pointer;
-}
+@media (prefers-color-scheme: dark) { .sheet { --surface: #1F2723; } }
 
 /* ---------- Onboarding ---------- */
 .onboarding {
@@ -326,37 +376,33 @@ textarea { resize: vertical; }
   top: 0;
   z-index: 5;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  height: calc(var(--topbar-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 16px 0 20px;
+  background: var(--bg);
+}
+/* iPhone : l'heure et la batterie sont toujours en blanc, il leur faut un fond foncé */
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
   background: var(--fern);
-  color: var(--fern-ink);
-  padding: calc(env(safe-area-inset-top) + 14px) 20px 16px;
 }
-.topbar-space { font-size: 0.85rem; opacity: 0.75; }
-.topbar-title { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; }
-
-.duo { display: flex; }
-.duo-dot {
-  width: var(--s);
-  height: var(--s);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: calc(var(--s) * 0.42);
-  color: #fff;
-  border: 2.5px solid var(--fern);
-}
-.duo-dot + .duo-dot { margin-left: calc(var(--s) * -0.32); }
-.duo-empty { background: transparent; border: 2px dashed color-mix(in srgb, var(--fern-ink) 55%, transparent); color: var(--fern-ink); }
+@media (prefers-color-scheme: dark) { .topbar::before { background: var(--bg); } }
+.topbar-main { min-width: 0; }
+.topbar-title { font-size: 1.85rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+.topbar-space { font-size: 0.86rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) { .topbar-title { font-size: 1.6rem; } }
 
 .content {
   flex: 1;
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
-  padding: 20px 16px calc(env(safe-area-inset-bottom) + 96px);
+  padding: 6px 16px calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 20px);
 }
 
 .tabbar {
@@ -368,8 +414,8 @@ textarea { resize: vertical; }
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   background: var(--surface);
-  border-top: 1px solid var(--line);
-  padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding: 6px 8px env(safe-area-inset-bottom);
 }
 .tab {
   display: flex;
@@ -377,20 +423,18 @@ textarea { resize: vertical; }
   align-items: center;
   gap: 2px;
   padding: 6px 0;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--muted);
   text-decoration: none;
   border-radius: var(--radius-sm);
 }
-.tab-active { color: var(--fern); }
-@media (prefers-color-scheme: dark) { .tab-active { color: var(--moss); } }
+.tab-active { color: var(--moss); }
 .tab-active svg { stroke-width: 2.3; }
 
 /* ---------- Invitation ---------- */
 .invite {
   background: color-mix(in srgb, var(--amber) 16%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
   border-radius: var(--radius-lg);
   padding: 16px;
   margin-bottom: 20px;
@@ -420,9 +464,8 @@ textarea { resize: vertical; }
 .kv code { font-family: var(--font); letter-spacing: 0.15em; }
 .steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .toast { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); margin: 0; z-index: 10; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 24px rgb(0 0 0 / 0.15); }
-/* Toast avec action (« Annuler »), au-dessus du bouton + */
+/* Toast avec action (« Annuler ») */
 .toast.toast-action {
-  bottom: calc(env(safe-area-inset-bottom) + 156px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -432,6 +475,10 @@ textarea { resize: vertical; }
 .toast-action .btn { color: var(--text); flex: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tab, .btn { transition: background-color 0.15s, color 0.15s, transform 0.1s; }
-  .btn:active { transform: scale(0.97); }
+  .tab, .btn, .round-btn { transition: background-color 0.15s, color 0.15s, transform 0.1s; }
+  .btn:active, .round-btn:active { transform: scale(0.95); }
 }
+
+/* Titres de section (tâches, envies) */
+.section-title { display: flex; align-items: baseline; gap: 8px; font-size: 1.15rem; font-weight: 800; margin: 0 0 10px 4px; }
+.section-title span { font-size: 0.95rem; font-weight: 600; color: var(--muted); }

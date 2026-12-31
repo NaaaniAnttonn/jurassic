@@ -70,7 +70,7 @@ export default function FilterSheet({ groups, hidden, colors, names, onName, onC
                         aria-expanded={editing === s.key}
                         onClick={() => setEditing(editing === s.key ? null : s.key)}
                       >
-                        <span style={{ background: colors[s.key] ?? s.preview ?? s.color }} />
+                        <span style={{ background: colors[s.key] ?? s.color }} />
                       </button>
                     </div>
                     {editing === s.key && (

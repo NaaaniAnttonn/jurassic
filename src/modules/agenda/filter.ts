@@ -1,14 +1,14 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { Profile } from '../../lib/supabase'
+import { TOGETHER } from './colors'
 import type { CalEvent } from './types'
 
 /** Une ligne à cocher : événements créés dans Jurassic, ou agenda importé */
 export type Source = {
   key: string
   label: string
-  /** Couleur par défaut, et son aperçu quand il y en a deux */
+  /** Couleur par défaut */
   color: string
-  preview?: string
 }
 export type SourceGroup = { title: string; sources: Source[] }
 
@@ -54,7 +54,7 @@ export function buildGroups(events: CalEvent[], me: Profile | null, partner: Pro
   if (me) groups.push(personGroup(me, 'Toi'))
   if (partner) {
     groups.push(personGroup(partner, partner.display_name))
-    groups.push({ title: 'Vous deux', sources: [{ key: 'jurassic:both', label: 'Événements à deux', color: 'var(--moss)', preview: me ? `linear-gradient(90deg, ${me.color} 50%, ${partner.color} 50%)` : undefined }] })
+    groups.push({ title: 'Vous deux', sources: [{ key: 'jurassic:both', label: 'Événements à deux', color: TOGETHER }] })
   }
   return groups
 }

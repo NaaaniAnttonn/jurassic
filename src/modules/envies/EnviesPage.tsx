@@ -1,11 +1,13 @@
 import { useCallback, useRef, useState } from 'react'
 import { useSpace } from '../../context/SpaceContext'
-import { IconCheck, IconChevronLeft, IconChevronRight, IconDice, IconHeart, IconPlus } from '../../components/Icons'
+import { IconCheck, IconChevronLeft, IconChevronRight, IconDice, IconHeart } from '../../components/Icons'
+import { AddButton, TopbarActions } from '../../components/Topbar'
+import { tint } from '../agenda/colors'
 import { fmtShort, toDateInput } from '../agenda/dates'
 import { useWishes } from './useWishes'
 import { useSignedUrls } from './photos'
 import { notifyPartner } from './notify'
-import { DEFAULT_CATEGORIES, categoriesOf, type Wish } from './types'
+import { DEFAULT_CATEGORIES, categoriesOf, categoryColor, type Wish } from './types'
 import WishSheet from './WishSheet'
 import Draw from './Draw'
 import './envies.css'
@@ -110,7 +112,7 @@ export default function EnviesPage() {
         {groups.map(({ c, items }) => (
           <section key={c} className="wish-section">
             <div className="wish-section-head">
-              <h2 className="wish-section-title">{c} <span>{items.length}</span></h2>
+              <h2 className="section-title">{c} <span>{items.length}</span></h2>
               {items.length > 1 && (
                 <button className="btn btn-ghost btn-sm wish-draw" onClick={() => setDraw(c)}>
                   <IconDice size={18} /> Tirer au sort
@@ -119,7 +121,7 @@ export default function EnviesPage() {
             </div>
             <ul className="wish-list">
               {items.map((w) => (
-                <li key={w.id} className="wish-row">
+                <li key={w.id} className="wish-row tint" style={tint(categoryColor(w.category, categories))}>
                   <button type="button" role="checkbox" aria-checked={false} aria-label={`C’est fait : ${w.title}`} className="wish-check" onClick={() => markDone(w)} />
                   <button type="button" className="wish-main" onClick={() => setSheet({ wish: w })}>
                     <span className="wish-title">{w.title}</span>
@@ -167,10 +169,10 @@ export default function EnviesPage() {
 
         {months.map(({ label, items }) => (
           <section key={label} className="wish-section">
-            <h2 className="wish-section-title">{label} <span>{items.length}</span></h2>
+            <h2 className="section-title">{label} <span>{items.length}</span></h2>
             <ul className="wish-list">
               {items.map((w) => (
-                <li key={w.id} className="wish-row is-done">
+                <li key={w.id} className="wish-row is-done tint" style={tint(categoryColor(w.category, categories))}>
                   <span className="wish-check" aria-hidden="true"><IconCheck size={16} /></span>
                   <button type="button" className="wish-main" onClick={() => setSheet({ wish: w })}>
                     <span className="wish-title">{w.title}</span>
@@ -200,9 +202,9 @@ export default function EnviesPage() {
 
       {view === 'todo' ? todoView() : doneView()}
 
-      <button className="fab" onClick={() => setSheet({ wish: null })} aria-label="Nouvelle envie">
-        <IconPlus size={28} />
-      </button>
+      <TopbarActions>
+        <AddButton label="Nouvelle envie" onClick={() => setSheet({ wish: null })} />
+      </TopbarActions>
 
       {toast && (
         <div className="msg msg-info toast toast-action" role="status">

@@ -47,6 +47,7 @@ export const fmtTime = (d: Date) => fr({ hour: '2-digit', minute: '2-digit' }).f
 export const fmtWeekday = (d: Date) => cap(fr({ weekday: 'short' }).format(d).replace('.', ''))
 export const fmtDayLong = (d: Date) => cap(fr({ weekday: 'long', day: 'numeric', month: 'long' }).format(d))
 export const fmtMonthYear = (d: Date) => cap(fr({ month: 'long', year: 'numeric' }).format(d))
+export const fmtMonth = (d: Date) => cap(fr({ month: 'long' }).format(d))
 export const fmtShort = (d: Date) => fr({ day: 'numeric', month: 'short' }).format(d)
 
 export function fmtWeekRange(weekStart: Date) {

@@ -52,9 +52,3 @@ export function expand(events: CalEvent[], from: Date, to: Date): Occurrence[] {
 
   return out.sort((a, b) => a.start.getTime() - b.start.getTime() || Number(b.event.all_day) - Number(a.event.all_day))
 }
-
-/** Occurrences qui touchent un jour donné */
-export function onDay(occurrences: Occurrence[], dayStart: Date) {
-  const dayEnd = new Date(dayStart.getTime() + DAY_MS - 1)
-  return occurrences.filter((o) => o.start <= dayEnd && o.end >= dayStart)
-}

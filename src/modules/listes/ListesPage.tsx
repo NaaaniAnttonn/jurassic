@@ -3,9 +3,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useSpace } from '../../context/SpaceContext'
 import { errorMessage, supabase } from '../../lib/supabase'
 import { IconChevronRight, IconListes, IconTrash } from '../../components/Icons'
+import { tint } from '../agenda/colors'
 import { useLists } from './useLists'
 import type { List } from './types'
 import './listes.css'
+
+const COLORS = ['#4D7C0F', '#6D28D9', '#C2410C', '#0E7490', '#BE185D', '#A16207']
 
 export default function ListesPage() {
   const { space, me } = useSpace()
@@ -51,12 +54,12 @@ export default function ListesPage() {
         </div>
       ) : (
         <ul className="lists-grid">
-          {lists.map((list) => {
+          {lists.map((list, n) => {
             const its = items.filter((i) => i.list_id === list.id)
             const left = its.filter((i) => !i.checked).length
             const status = its.length === 0 ? 'Vide' : left === 0 ? 'Tout est coché' : `${left} à prendre`
             return (
-              <li key={list.id} className="lists-item">
+              <li key={list.id} className="lists-item tint" style={tint(COLORS[n % COLORS.length])}>
                 <Link to={`/listes/${list.id}`} className="lists-card">
                   <span className="lists-card-main">
                     <span className="lists-card-name">{list.name}</span>
