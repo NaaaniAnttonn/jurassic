@@ -57,7 +57,7 @@ public class RowsService extends RemoteViewsService {
             Store.load(c);
             rows = build(Store.agenda(c), Store.config(c));
             RemoteViews head = new RemoteViews(c.getPackageName(), R.layout.widget);
-            AgendaWidget.head(c, head);
+            AgendaWidget.head(c, head, widgetId);
             AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(widgetId, head);
         }
 

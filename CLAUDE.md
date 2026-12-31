@@ -87,6 +87,15 @@ Interface et code commentés **en français**. Le README détaille la mise en pl
    `/agenda?pastille=<id>` : `Shell` ouvre alors la fiche en mode « reçue » avec une réponse rapide
    (« Je suis là » pour le jaune, « On s'appelle ce soir » pour le rouge, un vert en retour sinon).
 
+9. **Widgets** (migration 0012, `modules/widget`) : RPC `widget_agenda(p_token, p_days)` ouverte à `anon`, le jeton du lien
+   iCal (`calendar_feeds`) faisant office d'accès ; elle déplie les répétitions et applique les mêmes visibilités que l'appli.
+   La carte « Widget » des Réglages envoie connexion, couleurs, noms et agendas masqués par un lien (`intent://` / `scriptable://`).
+   - Android : appli compagnon Java dans `android/` (aucune dépendance). Compilée et photographiée sur émulateur par
+     `.github/workflows/android-widget.yml` à chaque changement de `android/` : APK commité dans `public/widget/`,
+     captures sur la branche `apercu-widget`. Ne jamais perdre `android/app/jurassic.keystore` (mises à jour impossibles sinon).
+   - iPhone : `modules/widget/scriptable.js`, copié tel quel dans l'appli Scriptable par l'utilisateur (à recopier après un changement).
+   Les règles d'affichage sont écrites deux fois : garder `RowsService.java` et `scriptable.js` d'accord.
+
 ## Points d'attention
 - Ne jamais commit le vrai `CRON_SECRET` : `0003_rappels_cron.sql` et `0005_synchro_cron.sql` gardent
   le placeholder `REMPLACE_PAR_TON_SECRET` dans le dépôt.

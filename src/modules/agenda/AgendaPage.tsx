@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState, type TouchEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { IconChevronLeft, IconChevronRight, IconFilter } from '../../components/Icons'
 import { AddButton, TopbarActions, useTopbarTitle } from '../../components/Topbar'
 import { useSpace } from '../../context/SpaceContext'
@@ -43,6 +44,16 @@ export default function AgendaPage() {
   const [cursor, setCursor] = useState(() => startOfDay(new Date())) // jour choisi
   const [feedDays, setFeedDays] = useState(FEED_DAYS)
   const [sheet, setSheet] = useState<Sheet | null>(null)
+
+  // Bouton + du widget : /agenda?nouveau=1
+  const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    if (!params.has('nouveau')) return
+    setSheet({ event: null, date: startOfDay(new Date()) })
+    const next = new URLSearchParams(params)
+    next.delete('nouveau')
+    setParams(next, { replace: true })
+  }, [params, setParams])
 
   const changeView = (v: View) => {
     setView(v)

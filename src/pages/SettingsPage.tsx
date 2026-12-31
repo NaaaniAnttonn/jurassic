@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useSpace } from '../context/SpaceContext'
 import InstallHint from '../components/InstallHint'
 import CalendarSync from '../modules/agenda/CalendarSync'
+import WidgetCard from '../modules/widget/WidgetCard'
 import { disablePush, enablePush, getPushState, sendPush, type PushState } from '../lib/push'
 import { errorMessage, supabase } from '../lib/supabase'
 
@@ -132,6 +133,8 @@ export default function SettingsPage() {
           </>
         )}
       </section>
+
+      <WidgetCard onMessage={flash} />
 
       <CalendarSync onMessage={flash} />
 

@@ -6,4 +6,5 @@
     <color name="muted">#A3AEA6</color>
     <color name="accent">#A9D48A</color>
     <color name="amber">#EDB547</color>
+    <bool name="light">false</bool>
 </resources>

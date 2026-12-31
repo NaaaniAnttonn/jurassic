@@ -8,6 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
 import android.widget.RemoteViews;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -35,6 +37,12 @@ public class AgendaWidget extends AppWidgetProvider {
         }
     }
 
+    /** Redimensionné : l'en-tête s'adapte à la largeur. */
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager manager, int id, Bundle options) {
+        manager.updateAppWidget(id, frame(c, id));
+    }
+
     static void updateAll(Context c) {
         AppWidgetManager manager = AppWidgetManager.getInstance(c);
         new AgendaWidget().onUpdate(c, manager, manager.getAppWidgetIds(new ComponentName(c, AgendaWidget.class)));
@@ -42,7 +50,7 @@ public class AgendaWidget extends AppWidgetProvider {
 
     static RemoteViews frame(Context c, int id) {
         RemoteViews views = new RemoteViews(c.getPackageName(), R.layout.widget);
-        head(c, views);
+        head(c, views, id);
 
         Intent rows = new Intent(c, RowsService.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
         rows.setData(Uri.parse(rows.toUri(Intent.URI_INTENT_SCHEME))); // une liste par widget posé
@@ -59,9 +67,12 @@ public class AgendaWidget extends AppWidgetProvider {
     }
 
     /** Date du jour, et ce qui ne va pas s'il y a lieu. */
-    static void head(Context c, RemoteViews views) {
+    static void head(Context c, RemoteViews views, int id) {
+        int width = AppWidgetManager.getInstance(c).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+        boolean narrow = width > 0 && width < 230;
+        views.setViewVisibility(R.id.refresh, narrow ? View.GONE : View.VISIBLE);
         LocalDate today = LocalDate.now();
-        String day = today.format(DateTimeFormatter.ofPattern("EEEE d", Locale.FRENCH));
+        String day = today.format(DateTimeFormatter.ofPattern(narrow ? "EEE d" : "EEEE d", Locale.FRENCH));
         String month = today.format(DateTimeFormatter.ofPattern("MMMM", Locale.FRENCH));
         String error = Store.prefs(c).getString("error", null);
         views.setTextViewText(R.id.title, capitalize(day));

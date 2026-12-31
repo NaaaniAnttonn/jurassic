@@ -99,3 +99,6 @@ end;
 $$;
 revoke execute on function public.widget_agenda(text, int) from public;
 grant execute on function public.widget_agenda(text, int) to anon, authenticated;
+
+-- L'API prend en compte la nouvelle fonction tout de suite
+notify pgrst, 'reload schema';

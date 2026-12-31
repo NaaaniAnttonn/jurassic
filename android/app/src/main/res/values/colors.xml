@@ -7,4 +7,5 @@
     <color name="accent">#4F7F33</color>
     <color name="amber">#E2A42B</color>
     <color name="amber_ink">#241A04</color>
+    <bool name="light">true</bool>
 </resources>

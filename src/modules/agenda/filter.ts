@@ -119,6 +119,13 @@ function useSourceMap(storeKey: string, valid: (v: string) => boolean) {
   return [map, setValue] as const
 }
 
+/** Réglages de l'agenda sur cet appareil, repris par le widget */
+export const savedPrefs = () => ({
+  hidden: readHidden(),
+  colors: readMap(COLORS_KEY, isPaletteColor),
+  names: readMap(NAMES_KEY, isName),
+})
+
 const isPaletteColor = (v: string) => PALETTE.some(([hex]) => hex === v)
 const isName = (v: string) => v.trim() !== ''
 

@@ -1,0 +1,6 @@
+/* ---------- Réglages : widget ---------- */
+.widget-intro { margin-bottom: 14px; }
+.widget-steps { margin: 0 0 14px; padding-left: 22px; display: flex; flex-direction: column; gap: 16px; }
+.widget-steps li::marker { font-weight: 800; color: var(--moss); }
+.widget-steps .btn { margin-top: 10px; text-decoration: none; }
+.widget-steps .btn[aria-disabled='true'] { opacity: 0.5; }
