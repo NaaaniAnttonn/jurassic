@@ -161,7 +161,7 @@
 .ag-duo-day .ag-fday-head { align-self: center; }
 .ag-lane { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ag-lane-event {
-  flex: 1;
+  flex: 1 0 auto; /* grandit avec le titre (3 lignes au plus) */
   min-height: 52px;
   border: 0;
   border-radius: 16px;
@@ -172,7 +172,13 @@
   justify-content: center;
   cursor: pointer;
 }
-.ag-lane-event .ag-event-title { font-size: 0.95rem; }
+.ag-lane-event .ag-event-title {
+  font-size: 0.95rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
 .ag-lane-event .ag-event-meta { font-size: 0.82rem; }
 .ag-lane-free {
   flex: 1;

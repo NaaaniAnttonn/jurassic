@@ -66,7 +66,13 @@ body {
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  /* Comme une vraie appli : un appui long ne sélectionne pas le texte et n'ouvre pas de menu */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
+/* Sauf là où on écrit, et le code d'invitation à copier */
+input, textarea, .invite-code, .kv code { -webkit-user-select: text; user-select: text; }
 h1, h2 { margin: 0; line-height: 1.15; }
 h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
 p { margin: 0; }
