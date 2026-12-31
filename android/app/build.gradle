@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'fr.jurassic.widget'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'fr.jurassic.widget'
+        minSdk 26
+        targetSdk 35
+        // GitHub augmente ce numéro à chaque compilation : l'appli se met à jour par-dessus l'ancienne
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName "1.${versionCode}"
+    }
+    signingConfigs {
+        // Clé d'une appli privée, hors Play Store. La garder : sans elle, plus de mise à jour possible.
+        perso {
+            storeFile file('jurassic.keystore')
+            storePassword 'jurassic'
+            keyAlias 'jurassic'
+            keyPassword 'jurassic'
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.perso }
+        debug { signingConfig signingConfigs.perso }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false }
+}

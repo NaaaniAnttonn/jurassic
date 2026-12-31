@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#EEF2EA</color>
+    <color name="raised">#DFE7DA</color>
+    <color name="text">#1E241F</color>
+    <color name="muted">#56635A</color>
+    <color name="accent">#4F7F33</color>
+    <color name="amber">#E2A42B</color>
+    <color name="amber_ink">#241A04</color>
+</resources>

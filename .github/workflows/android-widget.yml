@@ -1,0 +1,59 @@
+# Compile l'appli « Widget Jurassic » (dossier android/), la teste sur un émulateur,
+# puis publie l'APK dans public/widget/ : Vercel le propose au téléchargement depuis Réglages.
+# Les captures de l'émulateur vont sur la branche « apercu-widget ».
+name: Widget Android
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android-widget.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+
+      - name: Compiler
+        run: |
+          mkdir -p /tmp/out
+          cd android && gradle --no-daemon assembleRelease assembleDebug 2>&1 | tee /tmp/out/build.txt; exit ${PIPESTATUS[0]}
+
+      - name: Accès à la virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Captures sur émulateur
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash android/captures.sh
+
+      - name: Envoyer les captures
+        if: always()
+        run: |
+          rm -rf /tmp/shots && mkdir /tmp/shots && cp /tmp/out/* /tmp/shots/ && cd /tmp/shots
+          git init -q -b apercu-widget && git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Captures du widget"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apercu-widget
+
+      - name: Publier l'APK
+        run: |
+          mkdir -p public/widget && cp android/app/build/outputs/apk/release/app-release.apk public/widget/jurassic-widget.apk
+          git config user.name github-actions && git config user.email actions@github.com
+          git add public/widget/jurassic-widget.apk
+          git commit -qm "Widget Android : APK compilé" && git pull -q --rebase && git push -q

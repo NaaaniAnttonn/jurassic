@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Vos prochains événements, à deux.</string>
+    <string name="not_connected">Ouvre Jurassic, puis Réglages → Widget → Connecter le widget.</string>
+    <string name="refresh">Actualiser</string>
+    <string name="add">Nouvel événement</string>
+</resources>

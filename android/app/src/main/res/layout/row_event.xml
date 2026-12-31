@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingBottom="5dp">
+
+    <!-- Fond teinté : une image blanche arrondie, recolorée pour chaque événement -->
+    <ImageView
+        android:id="@+id/card"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_alignTop="@+id/content"
+        android:layout_alignBottom="@+id/content"
+        android:scaleType="fitXY"
+        android:src="@drawable/card" />
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:paddingStart="14dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="7dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/event"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/me"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginStart="8dp">
+            <ImageView android:id="@+id/me_dot" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/dot" />
+            <TextView android:id="@+id/me_name" android:layout_width="22dp" android:layout_height="22dp" android:gravity="center" android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="11dp" android:textStyle="bold" />
+        </FrameLayout>
+        <FrameLayout
+            android:id="@+id/partner"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginStart="3dp">
+            <ImageView android:id="@+id/partner_dot" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/dot" />
+            <TextView android:id="@+id/partner_name" android:layout_width="22dp" android:layout_height="22dp" android:gravity="center" android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="11dp" android:textStyle="bold" />
+        </FrameLayout>
+    </LinearLayout>
+</RelativeLayout>
