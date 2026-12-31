@@ -17,7 +17,7 @@ export type CalEvent = {
   reminder_minutes: number | null
   updated_by: string | null
   /** Présent pour un événement importé d'un agenda externe (lecture seule) */
-  external?: { calendarName: string; busy: boolean }
+  external?: { calendarId: string; calendarName: string; busy: boolean }
 }
 
 export type Visibility = 'details' | 'busy' | 'hidden'
@@ -35,6 +35,7 @@ export type ExternalEvent = {
   id: string
   space_id: string
   user_id: string
+  calendar_id: string
   calendar_name: string
   start_at: string
   end_at: string
@@ -52,7 +53,7 @@ export function fromExternal(e: ExternalEvent): CalEvent {
     start_at: e.start_at, end_at: e.end_at, all_day: e.all_day,
     recurrence: null, recurrence_until: null, for_users: [e.user_id],
     is_private: false, reminder_minutes: null, updated_by: null,
-    external: { calendarName: e.calendar_name, busy: !d },
+    external: { calendarId: e.calendar_id, calendarName: e.calendar_name, busy: !d },
   }
 }
 

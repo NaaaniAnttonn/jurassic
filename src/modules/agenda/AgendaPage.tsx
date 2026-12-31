@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useRef, useState, type TouchEvent } from 'react'
-import { IconChevronLeft, IconChevronRight, IconPlus } from '../../components/Icons'
+import { IconChevronLeft, IconChevronRight, IconFilter, IconPlus } from '../../components/Icons'
+import { useSpace } from '../../context/SpaceContext'
 import {
   addDays, addMonths, endOfDay, fmtMonthYear, fmtShort, fmtWeekRange, fmtWeekday, sameDay, startOfDay, startOfMonth, startOfWeek,
 } from './dates'
 import { expand } from './recurrence'
 import { useEvents } from './useEvents'
+import { buildGroups, sourceKey, useHiddenSources } from './filter'
+import FilterSheet from './FilterSheet'
 import DayView from './DayView'
 import WeekView from './WeekView'
 import MonthView from './MonthView'
@@ -31,6 +34,9 @@ type Sheet = { event: CalEvent | null; date: Date; timed?: boolean }
 
 export default function AgendaPage() {
   const { events, loading, error, reload } = useEvents()
+  const { me, partner } = useSpace()
+  const { hidden, setVisible } = useHiddenSources()
+  const [filterOpen, setFilterOpen] = useState(false)
   const [view, setView] = useState<View>(savedView)
   const [cursor, setCursor] = useState(() => startOfDay(new Date()))
   const [sheet, setSheet] = useState<Sheet | null>(null)
@@ -50,7 +56,14 @@ export default function AgendaPage() {
     const from = view === 'week' ? startOfWeek(cursor) : startOfWeek(startOfMonth(cursor))
     return { from, to: endOfDay(addDays(from, view === 'week' ? 6 : 41)) }
   }, [view, cursor])
-  const occurrences = useMemo(() => expand(events, range.from, range.to), [events, range])
+  // Agendas cochés / décochés
+  const groups = useMemo(() => buildGroups(events, me, partner), [events, me, partner])
+  const filtered = groups.some((g) => g.sources.some((s) => hidden.has(s.key)))
+  const shown = useMemo(
+    () => (hidden.size ? events.filter((ev) => !hidden.has(sourceKey(ev, me, partner))) : events),
+    [events, hidden, me, partner],
+  )
+  const occurrences = useMemo(() => expand(shown, range.from, range.to), [shown, range])
 
   const move = useCallback(
     (dir: 1 | -1) => {
@@ -89,6 +102,7 @@ export default function AgendaPage() {
   }, [])
 
   const openEvent = useCallback((event: CalEvent) => setSheet({ event, date: new Date(event.start_at) }), [])
+  const closeFilter = useCallback(() => setFilterOpen(false), [])
   const closeSheet = useCallback(() => setSheet(null), [])
 
   const period =
@@ -108,11 +122,23 @@ export default function AgendaPage() {
             <button key={v} role="tab" aria-selected={view === v} onClick={() => changeView(v)}>{label}</button>
           ))}
         </div>
+        <button
+          className={`ag-filter-btn${filtered ? ' is-on' : ''}`}
+          onClick={() => setFilterOpen(true)}
+          aria-label={filtered ? 'Choisir les agendas affichés (certains sont masqués)' : 'Choisir les agendas affichés'}
+        >
+          <IconFilter size={18} /> Agendas
+        </button>
+      </div>
+      <div className="ag-toolbar">
         <div className="ag-nav">
           <button className="icon-btn" onClick={() => move(-1)} aria-label="Période précédente"><IconChevronLeft /></button>
           <button className="ag-period" onClick={() => setCursor(today)} title="Revenir à aujourd’hui">{period}</button>
           <button className="icon-btn" onClick={() => move(1)} aria-label="Période suivante"><IconChevronRight /></button>
         </div>
+        <button className="ag-add" onClick={() => setSheet({ event: null, date: newEventDate })} aria-label="Nouvel événement">
+          <IconPlus size={24} />
+        </button>
       </div>
 
       {error && <p className="msg msg-error">Impossible de charger l’agenda : {error}</p>}
@@ -134,9 +160,7 @@ export default function AgendaPage() {
         )}
       </div>
 
-      <button className="fab" onClick={() => setSheet({ event: null, date: newEventDate })} aria-label="Nouvel événement">
-        <IconPlus size={28} />
-      </button>
+      {filterOpen && <FilterSheet groups={groups} hidden={hidden} onChange={setVisible} onClose={closeFilter} />}
 
       {sheet?.event?.external ? (
         <ExternalEventSheet event={sheet.event} onClose={closeSheet} />

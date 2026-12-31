@@ -2,20 +2,72 @@
 :root { --chip-tint: 20%; }
 @media (prefers-color-scheme: dark) { :root { --chip-tint: 32%; } }
 
-/* Place pour le bouton + au-dessus des onglets */
-.agenda { padding-bottom: 72px; }
-
 /* ---------- Barre d'outils ---------- */
 .ag-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
+  margin-bottom: 10px;
 }
 
-.ag-nav { display: flex; align-items: center; gap: 2px; }
+/* Choix des agendas affichés ; point ambre quand certains sont masqués */
+.ag-filter-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.ag-filter-btn.is-on { border-color: var(--amber); }
+.ag-filter-btn.is-on::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: 6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 2px solid var(--bg);
+}
+
+/* Téléphones étroits : tout tient sur une ligne */
+@media (max-width: 390px) {
+  .ag-toolbar { gap: 8px; }
+  .ag-toolbar .segmented.segmented-compact button { padding-inline: 9px; }
+  .ag-filter-btn { padding: 0 11px; gap: 5px; font-size: 0.9rem; }
+}
+
+/* Bouton + dans la barre d'outils : il ne recouvre plus la grille */
+.ag-add {
+  flex: none;
+  width: 52px;
+  height: 44px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--amber);
+  color: var(--amber-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ag-filter-group { padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.ag-filter-head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
+.ag-filter-head h3 { margin: 0; font-size: 0.95rem; color: var(--muted); }
+.ag-filter-row { display: flex; align-items: center; gap: 14px; min-height: 46px; font-weight: 600; cursor: pointer; }
+.ag-filter-row span { min-width: 0; overflow-wrap: anywhere; }
+.sheet .ag-filter-row input[type='checkbox']:not([role='switch']) { width: 24px; height: 24px; padding: 0; margin: 0; flex: none; }
+
+.ag-nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .ag-period {
   border: 0;
   background: transparent;

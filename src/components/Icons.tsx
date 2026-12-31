@@ -66,6 +66,9 @@ export const IconDice = ({ size }: P) => (
     <circle cx="8.8" cy="15.2" r="1.2" fill="currentColor" stroke="none" /><circle cx="15.2" cy="15.2" r="1.2" fill="currentColor" stroke="none" />
   </svg>
 )
+export const IconFilter = ({ size }: P) => (
+  <svg {...base(size)}><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
+)
 export const IconChevronDown = ({ size }: P) => (
   <svg {...base(size)}><path d="M5 9l7 7 7-7" /></svg>
 )

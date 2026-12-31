@@ -39,6 +39,8 @@ Interface et code commentés **en français**. Le README détaille la mise en pl
    Rappels : pg_cron (migration 0003) appelle chaque minute `send-reminders` (déployée
    `--no-verify-jwt`, protégée par l'en-tête `x-cron-secret`), dédoublonnage via `reminder_log`,
    fuseau Europe/Paris. Modifier/supprimer un événement répété agit sur toute la série.
+   Filtre « Agendas » (`agenda/filter.ts`) : sources masquées retenues dans `localStorage`, par appareil.
+   Le bouton + de l'agenda est dans la barre d'outils (pas de `.fab`, qui recouvrait la grille).
 3. **Synchro Google / iCloud** (lecture seule, migrations 0004 à 0006) :
    - Export : `calendar-feed?token=…` sert un .ics par personne (jeton dans `calendar_feeds`, RPC
      `feed_token(p_regenerate)`). Répétitions en RRULE avec `TZID=Europe/Paris`.
