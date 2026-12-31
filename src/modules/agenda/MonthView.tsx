@@ -1,7 +1,7 @@
 import { useSpace } from '../../context/SpaceContext'
 import { addDays, fmtDayLong, sameDay, startOfDay, startOfMonth, startOfWeek } from './dates'
 import { fitSegments, weekSegments } from './layout'
-import { chipStyle, eventColors } from './colors'
+import { chipStyle } from './colors'
 import { useFillHeight } from './useFillHeight'
 import type { Occurrence } from './types'
 
@@ -71,7 +71,7 @@ export default function MonthView({ month, occurrences, onPick }: Props) {
                       style={{
                         gridColumn: `${s.startCol + 1} / ${s.endCol + 2}`,
                         gridRow: s.lane + 1,
-                        ...chipStyle(eventColors(ev, me, partner), !!ev.external),
+                        ...chipStyle(ev, me, partner),
                       }}
                     >
                       {ev.title}

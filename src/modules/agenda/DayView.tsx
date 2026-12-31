@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'r
 import { useSpace } from '../../context/SpaceContext'
 import { fmtTime, sameDay, startOfDay } from './dates'
 import { dayLayout } from './layout'
-import { chipStyle, eventColors } from './colors'
+import { chipStyle } from './colors'
 import { useFillHeight } from './useFillHeight'
 import type { CalEvent, Occurrence } from './types'
 
@@ -57,7 +57,7 @@ export default function DayView({ day, occurrences, onOpen, onAdd }: Props) {
             <button
               key={`${o.event.id}-${o.start.getTime()}`}
               className="ag-chip ag-dv-allday-chip"
-              style={chipStyle(eventColors(o.event, me, partner), !!o.event.external)}
+              style={chipStyle(o.event, me, partner)}
               onClick={() => onOpen(o.event)}
             >
               {o.event.title}
@@ -87,7 +87,7 @@ export default function DayView({ day, occurrences, onOpen, onAdd }: Props) {
                     height: px - 2,
                     left: `${(100 * p.col) / p.cols}%`,
                     width: `calc(${100 / p.cols}% - 3px)`,
-                    ...chipStyle(eventColors(ev, me, partner), !!ev.external),
+                    ...chipStyle(ev, me, partner),
                   }}
                   onClick={(e) => {
                     e.stopPropagation()

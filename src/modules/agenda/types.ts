@@ -16,6 +16,8 @@ export type CalEvent = {
   is_private: boolean
   reminder_minutes: number | null
   updated_by: string | null
+  /** Couleur choisie pour son agenda sur cet appareil (affichage seulement, jamais enregistrée en base) */
+  displayColor?: string
   /** Présent pour un événement importé d'un agenda externe (lecture seule) */
   external?: { calendarId: string; calendarName: string; busy: boolean }
 }

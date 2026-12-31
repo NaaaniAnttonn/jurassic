@@ -1,15 +1,20 @@
-import { useEffect } from 'react'
-import type { SourceGroup } from './filter'
+import { useEffect, useState } from 'react'
+import { IconCheck } from '../../components/Icons'
+import { PALETTE, type SourceGroup } from './filter'
 
 type Props = {
   groups: SourceGroup[]
   hidden: Set<string>
+  colors: Record<string, string>
+  onColor: (key: string, color: string | null) => void
   onChange: (keys: string[], visible: boolean) => void
   onClose: () => void
 }
 
-/** Cases à cocher : quels agendas afficher (réglage propre à cet appareil) */
-export default function FilterSheet({ groups, hidden, onChange, onClose }: Props) {
+/** Quels agendas afficher, et de quelle couleur (réglage propre à cet appareil) */
+export default function FilterSheet({ groups, hidden, colors, onColor, onChange, onClose }: Props) {
+  const [editing, setEditing] = useState<string | null>(null) // agenda dont la palette est ouverte
+
   // Fermeture avec Échap + blocage du défilement derrière
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -45,20 +50,52 @@ export default function FilterSheet({ groups, hidden, onChange, onClose }: Props
                   )}
                 </div>
                 {g.sources.map((s) => (
-                  <label key={s.key} className="ag-filter-row">
-                    <input
-                      type="checkbox"
-                      checked={!hidden.has(s.key)}
-                      onChange={(e) => onChange([s.key], e.target.checked)}
-                      style={{ accentColor: s.color }}
-                    />
-                    <span>{s.label}</span>
-                  </label>
+                  <div key={s.key}>
+                    <div className="ag-filter-line">
+                      <label className="ag-filter-row">
+                        <input
+                          type="checkbox"
+                          checked={!hidden.has(s.key)}
+                          onChange={(e) => onChange([s.key], e.target.checked)}
+                          style={{ accentColor: colors[s.key] ?? s.color }}
+                        />
+                        <span>{s.label}</span>
+                      </label>
+                      <button
+                        type="button"
+                        className="ag-color-btn"
+                        aria-label={`Couleur de ${s.label} (${g.title})`}
+                        aria-expanded={editing === s.key}
+                        onClick={() => setEditing(editing === s.key ? null : s.key)}
+                      >
+                        <span style={{ background: colors[s.key] ?? s.preview ?? s.color }} />
+                      </button>
+                    </div>
+                    {editing === s.key && (
+                      <div className="ag-palette" role="group" aria-label={`Choisir la couleur de ${s.label}`}>
+                        {PALETTE.map(([hex, name]) => (
+                          <button
+                            key={hex}
+                            type="button"
+                            style={{ background: hex }}
+                            aria-label={name}
+                            aria-pressed={colors[s.key] === hex}
+                            onClick={() => onColor(s.key, hex)}
+                          >
+                            {colors[s.key] === hex && <IconCheck size={20} />}
+                          </button>
+                        ))}
+                        <button type="button" className="btn btn-ghost btn-sm ag-palette-reset" disabled={!colors[s.key]} onClick={() => onColor(s.key, null)}>
+                          Couleur par défaut
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 ))}
               </section>
             )
           })}
-          <p className="small muted">Ce choix ne change que ton affichage, sur cet appareil.</p>
+          <p className="small muted">Touche une pastille pour changer la couleur d’un agenda. Ces choix ne changent que ton affichage, sur cet appareil.</p>
         </div>
       </div>
     </div>

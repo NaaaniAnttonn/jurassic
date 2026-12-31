@@ -64,6 +64,14 @@
 .ag-filter-head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
 .ag-filter-head h3 { margin: 0; font-size: 0.95rem; color: var(--muted); }
 .ag-filter-row { display: flex; align-items: center; gap: 14px; min-height: 46px; font-weight: 600; cursor: pointer; }
+.ag-filter-line { display: flex; align-items: center; }
+.ag-filter-line .ag-filter-row { flex: 1; min-width: 0; }
+.ag-color-btn { width: 46px; height: 46px; display: grid; place-items: center; border: 0; background: transparent; cursor: pointer; flex: none; }
+.ag-color-btn span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 35%, transparent); }
+.ag-palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; justify-items: center; padding: 8px 0 12px; }
+.ag-palette > button:not(.btn) { width: 42px; height: 42px; border-radius: 50%; border: 0; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.ag-palette > button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+.ag-palette-reset { grid-column: 1 / -1; }
 .ag-filter-row span { min-width: 0; overflow-wrap: anywhere; }
 .sheet .ag-filter-row input[type='checkbox']:not([role='switch']) { width: 24px; height: 24px; padding: 0; margin: 0; flex: none; }
 

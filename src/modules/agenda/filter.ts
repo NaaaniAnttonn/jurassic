@@ -3,10 +3,24 @@ import type { Profile } from '../../lib/supabase'
 import type { CalEvent } from './types'
 
 /** Une ligne à cocher : événements créés dans Jurassic, ou agenda importé */
-export type Source = { key: string; label: string; color: string }
+export type Source = {
+  key: string
+  label: string
+  /** Couleur par défaut, et son aperçu quand il y en a deux */
+  color: string
+  preview?: string
+}
 export type SourceGroup = { title: string; sources: Source[] }
 
 const STORE_KEY = 'jurassic.agenda.hidden'
+const COLORS_KEY = 'jurassic.agenda.colors'
+
+/** Couleurs proposées : toutes assez foncées pour rester lisibles sous un texte blanc */
+export const PALETTE: [string, string][] = [
+  ['#B91C1C', 'Rouge'], ['#C2410C', 'Orange'], ['#A16207', 'Ocre'], ['#4D7C0F', 'Olive'],
+  ['#15803D', 'Vert'], ['#0F766E', 'Émeraude'], ['#0E7490', 'Bleu canard'], ['#1D4ED8', 'Bleu'],
+  ['#6D28D9', 'Violet'], ['#A21CAF', 'Prune'], ['#BE185D', 'Rose'], ['#57534E', 'Gris'],
+]
 
 /** À quelle ligne du filtre appartient un événement */
 export function sourceKey(ev: CalEvent, me: Profile | null, partner: Profile | null): string {
@@ -39,7 +53,7 @@ export function buildGroups(events: CalEvent[], me: Profile | null, partner: Pro
   if (me) groups.push(personGroup(me, 'Toi'))
   if (partner) {
     groups.push(personGroup(partner, partner.display_name))
-    groups.push({ title: 'Vous deux', sources: [{ key: 'jurassic:both', label: 'Événements à deux', color: 'var(--moss)' }] })
+    groups.push({ title: 'Vous deux', sources: [{ key: 'jurassic:both', label: 'Événements à deux', color: 'var(--moss)', preview: me ? `linear-gradient(90deg, ${me.color} 50%, ${partner.color} 50%)` : undefined }] })
   }
   return groups
 }
@@ -70,4 +84,33 @@ export function useHiddenSources() {
     })
   }, [])
   return { hidden, setVisible }
+}
+
+function readColors(): Record<string, string> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(COLORS_KEY) ?? '{}')
+    if (!raw || typeof raw !== 'object') return {}
+    return Object.fromEntries(Object.entries(raw).filter(([, c]) => PALETTE.some(([hex]) => hex === c)))
+  } catch {
+    return {}
+  }
+}
+
+/** Couleur choisie par agenda, mémorisée sur cet appareil (null = couleur par défaut) */
+export function useSourceColors() {
+  const [colors, setColors] = useState<Record<string, string>>(readColors)
+  const setColor = useCallback((key: string, color: string | null) => {
+    setColors((prev) => {
+      const next = { ...prev }
+      if (color) next[key] = color
+      else delete next[key]
+      try {
+        localStorage.setItem(COLORS_KEY, JSON.stringify(next))
+      } catch {
+        /* stockage indisponible : le choix vaut pour cette session */
+      }
+      return next
+    })
+  }, [])
+  return { colors, setColor }
 }
